@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+pydantic[email]
+pydantic-settings
+sqlalchemy
+asyncpg
+alembic
+passlib[argon2]
+python-jose[cryptography]
+python-multipart
+structlog
+redis
+httpx
+pytest
+pytest-asyncio
