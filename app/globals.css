@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light theme */
+:root {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --foreground: #171717;
+
+  --card: #ffffff;
+  --card-secondary: #f1f5f9;
+
+  --border: #e2e8f0;
+  --muted: #64748b;
+  --input: #f8fafc;
+}
+
+/* Dark theme */
+html.dark {
+  color-scheme: dark;
+
+  --background: #080d1b;
+  --foreground: #ededed;
+
+  --card: #111629;
+  --card-secondary: #0f172a;
+
+  --border: #334155;
+  --muted: #94a3b8;
+  --input: #0f172a;
+}
+
+/* Light theme */
+html.light {
+  color-scheme: light;
+
+  --background: #ffffff;
+  --foreground: #171717;
+
+  --card: #ffffff;
+  --card-secondary: #f1f5f9;
+
+  --border: #e2e8f0;
+  --muted: #64748b;
+  --input: #f8fafc;
+}
+
+/* Tailwind theme variables */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Global page styles */
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Form controls */
+input,
+textarea,
+select {
+  color: var(--foreground);
+}
+
+/* Selection */
+::selection {
+  background: rgba(139, 92, 246, 0.25);
+}
