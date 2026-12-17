@@ -24,6 +24,9 @@ next-env.d.ts
 frontend/.next/
 frontend/out/
 frontend/build/
+frontend/node_modules/
+frontend/next-env.d.ts
+frontend/*.tsbuildinfo
 .npm
 
 # Flutter / Mobile
