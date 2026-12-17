@@ -30,6 +30,9 @@ import {
   X,
   Settings,
   ChevronRight,
+  Database,
+  History,
+  Telescope,
 } from "lucide-react";
 
 type Profile = {
@@ -73,6 +76,13 @@ const navigation = [
   { name: "Flashcards", href: "/flashcards", icon: Layers },
   { name: "Career", href: "/career", icon: BriefcaseBusiness },
   { name: "Interview", href: "/interview", icon: Mic },
+  { name: "Memory Management", href: "/memory", icon: Database },
+  { name: "Historical Timeline", href: "/timeline", icon: History },
+  {
+    name: "Future Scenario Simulation",
+    href: "/future-simulation",
+    icon: Telescope,
+  },
   { name: "Profile", href: "/profile", icon: User },
 ];
 
@@ -167,7 +177,7 @@ export default function DashboardPage() {
     },
   ];
 
-  const renderSidebarContent = () => (
+    const renderSidebarContent = () => (
     <div className="flex h-full flex-col">
       {/* Brand */}
       <div className="border-b border-[var(--border)] px-5 py-6">
@@ -335,8 +345,8 @@ export default function DashboardPage() {
 
       {/* Main Dashboard Area */}
       <div className="min-h-screen lg:ml-64">
-
-                {/* Desktop Top Header */}
+      
+              {/* Desktop Top Header */}
         <header className="sticky top-0 z-20 hidden items-center justify-between border-b border-[var(--border)] bg-[var(--background)]/95 px-8 py-4 backdrop-blur lg:flex">
           <div>
             <h2 className="font-semibold text-[var(--foreground)]">
@@ -439,7 +449,97 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* Goals */}
+          {/* Personal Digital Twin */}
+          <section className="mt-10">
+            <div className="mb-5">
+              <h2 className="text-xl font-bold">
+                Your Personal Digital Twin
+              </h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                A personalized snapshot of your learning, goals and development.
+              </p>
+            </div>
+
+            <div className="grid gap-5 lg:grid-cols-3">
+              <div className="rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-500/15 to-cyan-500/10 p-6 lg:col-span-2">
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/20 text-2xl font-bold text-violet-500">
+                    {profile.fullName?.charAt(0)?.toUpperCase() || "U"}
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold">
+                      {profile.fullName}
+                    </h3>
+                    <p className="text-sm text-[var(--muted)]">
+                      Personal Digital Twin
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-xl bg-[var(--card)] p-4">
+                    <p className="text-xs text-[var(--muted)]">Primary Goal</p>
+                    <p className="mt-2 text-sm font-semibold">
+                      {profile.goal?.[0] || "Add your first goal"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[var(--card)] p-4">
+                    <p className="text-xs text-[var(--muted)]">Learning Style</p>
+                    <p className="mt-2 text-sm font-semibold">
+                      {profile.learningStyle || "Not specified"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[var(--card)] p-4">
+                    <p className="text-xs text-[var(--muted)]">Key Strengths</p>
+                    <p className="mt-2 text-sm font-semibold">
+                      {profile.strengths || "Not specified"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[var(--card)] p-4">
+                    <p className="text-xs text-[var(--muted)]">Development Areas</p>
+                    <p className="mt-2 text-sm font-semibold">
+                      {profile.weaknesses || "Not specified"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
+                <div className="mb-4 flex items-center gap-2">
+                  <Sparkles className="text-violet-500" size={21} />
+                  <h3 className="font-bold">Twin Insights</h3>
+                </div>
+
+                <div className="space-y-4 text-sm">
+                  <div>
+                    <p className="text-[var(--muted)]">Goals Defined</p>
+                    <p className="mt-1 text-2xl font-bold">
+                      {profile.goal?.length || 0}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-[var(--muted)]">Subjects & Interests</p>
+                    <p className="mt-1 text-2xl font-bold">
+                      {profile.subjects?.length || 0}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-[var(--muted)]">Daily Available Time</p>
+                    <p className="mt-1 font-semibold">
+                      {profile.dailyHours || "Not specified"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+                    {/* Goals */}
           <section className="mt-10">
             <div className="mb-5 flex items-center gap-2">
               <Target className="text-violet-500" size={22} />
@@ -595,3 +695,4 @@ function EmptyState({ message }: { message: string }) {
     </p>
   );
 }
+
