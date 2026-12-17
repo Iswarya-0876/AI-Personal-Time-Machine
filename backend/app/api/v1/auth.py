@@ -55,12 +55,12 @@ async def register_user(
             detail="The user with this email already exists in the system",
         )
     
+    values = user_in.model_dump(exclude={"password"})
     db_user = User(
-        email=user_in.email,
+        **values,
         hashed_password=security.get_password_hash(user_in.password),
-        full_name=user_in.full_name,
         is_active=True,
-        is_superuser=False
+        is_superuser=False,
     )
     db.add(db_user)
     await db.commit()

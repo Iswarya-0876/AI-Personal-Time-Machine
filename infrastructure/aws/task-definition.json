@@ -1,0 +1,47 @@
+{
+    "family": "ai-personal-time-machine",
+    "networkMode": "awsvpc",
+    "containerDefinitions": [
+        {
+            "name": "backend",
+            "image": "<AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ai-backend:latest",
+            "portMappings": [
+                {
+                    "containerPort": 8000,
+                    "hostPort": 8000,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "environment": [
+                {
+                    "name": "DATABASE_URL",
+                    "value": "postgresql+asyncpg://user:password@host:5432/db"
+                }
+            ]
+        },
+        {
+            "name": "frontend",
+            "image": "<AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ai-frontend:latest",
+            "portMappings": [
+                {
+                    "containerPort": 3000,
+                    "hostPort": 3000,
+                    "protocol": "tcp"
+                }
+            ],
+            "essential": true,
+            "environment": [
+                {
+                    "name": "NEXT_PUBLIC_API_URL",
+                    "value": "http://<ALB_URL>:8000"
+                }
+            ]
+        }
+    ],
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "cpu": "1024",
+    "memory": "2048"
+}

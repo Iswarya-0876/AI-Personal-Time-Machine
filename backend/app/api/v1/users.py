@@ -43,15 +43,13 @@ async def update_user_me(
     """
     Update own user.
     """
-    current_user_data = current_user.__dict__
     update_data = user_in.model_dump(exclude_unset=True)
     if update_data.get("password"):
         hashed_password = security.get_password_hash(update_data["password"])
         del update_data["password"]
         update_data["hashed_password"] = hashed_password
-    for field in current_user_data:
-        if field in update_data:
-            setattr(current_user, field, update_data[field])
+    for field, value in update_data.items():
+        setattr(current_user, field, value)
     
     db.add(current_user)
     await db.commit()

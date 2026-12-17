@@ -1,64 +1,217 @@
 import json
+from typing import Dict, Any, List, Optional
+
 import structlog
-from typing import Dict, Any, Optional
+from openai import AsyncOpenAI
+
 from app.ai.llm.base import BaseLLMProvider, LLMResponse
 from app.ai.core.config import ai_settings
 
+
 logger = structlog.get_logger()
 
-class OpenAIProvider(BaseLLMProvider):
-    async def generate(self, prompt: str, system_prompt: Optional[str] = None, temperature: float = 0.7, **kwargs) -> LLMResponse:
-        logger.info("Generating via OpenAI", model=self.model_name)
-        return LLMResponse(
-            content=f"[OpenAI {self.model_name}] Output for: {prompt[:40]}...",
-            provider="openai",
-            model_version=self.model_name,
-            prompt_tokens=len(prompt.split()),
-            completion_tokens=20
+
+class OpenRouterProvider(BaseLLMProvider):
+
+    def __init__(
+        self,
+        model_name: str,
+        provider_name: str = "openrouter",
+    ):
+        super().__init__(model_name)
+
+        self.provider_name = provider_name
+
+        if not ai_settings.OPENROUTER_API_KEY:
+            raise ValueError(
+                "AI_OPENROUTER_API_KEY is not configured."
+            )
+
+        self.client = AsyncOpenAI(
+            api_key=ai_settings.OPENROUTER_API_KEY,
+            base_url=ai_settings.OPENROUTER_BASE_URL,
         )
 
-    async def generate_json(self, prompt: str, schema: Dict[str, Any], system_prompt: Optional[str] = None, **kwargs) -> Dict[str, Any]:
-        logger.info("Generating JSON via OpenAI", model=self.model_name)
-        return {"status": "success", "provider": "openai", "result": "parsed_json_output"}
+    async def generate(
+        self,
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        temperature: float = 0.7,
+        **kwargs,
+    ) -> LLMResponse:
 
-class GeminiProvider(BaseLLMProvider):
-    async def generate(self, prompt: str, system_prompt: Optional[str] = None, temperature: float = 0.7, **kwargs) -> LLMResponse:
-        logger.info("Generating via Gemini", model=self.model_name)
-        return LLMResponse(
-            content=f"[Gemini {self.model_name}] Output for: {prompt[:40]}...",
-            provider="gemini",
-            model_version=self.model_name,
-            prompt_tokens=len(prompt.split()),
-            completion_tokens=25
+        logger.info(
+            "Generating via OpenRouter",
+            model=self.model_name,
         )
 
-    async def generate_json(self, prompt: str, schema: Dict[str, Any], system_prompt: Optional[str] = None, **kwargs) -> Dict[str, Any]:
-        return {"status": "success", "provider": "gemini", "result": "parsed_json"}
+        messages = []
 
-class LlamaOllamaProvider(BaseLLMProvider):
-    async def generate(self, prompt: str, system_prompt: Optional[str] = None, temperature: float = 0.7, **kwargs) -> LLMResponse:
-        logger.info("Generating via Ollama Llama", model=self.model_name)
-        return LLMResponse(
-            content=f"[Llama {self.model_name}] Output for: {prompt[:40]}...",
-            provider="ollama_llama",
-            model_version=self.model_name,
-            prompt_tokens=len(prompt.split()),
-            completion_tokens=30
+        if system_prompt:
+            messages.append(
+                {
+                    "role": "system",
+                    "content": system_prompt,
+                }
+            )
+
+        messages.append(
+            {
+                "role": "user",
+                "content": prompt,
+            }
         )
 
-    async def generate_json(self, prompt: str, schema: Dict[str, Any], system_prompt: Optional[str] = None, **kwargs) -> Dict[str, Any]:
-        return {"status": "success", "provider": "ollama_llama", "result": "parsed_json"}
+        response = await self.client.chat.completions.create(
+            model=self.model_name,
+            messages=messages,
+            temperature=temperature,
+        )
+
+        choice = response.choices[0]
+        usage = response.usage
+
+        return LLMResponse(
+            content=choice.message.content or "",
+            provider=self.provider_name,
+            model_version=self.model_name,
+            prompt_tokens=(
+                usage.prompt_tokens
+                if usage
+                else 0
+            ),
+            completion_tokens=(
+                usage.completion_tokens
+                if usage
+                else 0
+            ),
+            raw_response=response.model_dump(),
+        )
+
+    async def generate_messages(
+        self,
+        messages: List[Dict[str, str]],
+        temperature: float = 0.7,
+        json_mode: bool = False,
+    ) -> LLMResponse:
+        logger.info(
+            "Generating multi-turn response via OpenRouter",
+            model=self.model_name,
+            message_count=len(messages),
+        )
+        kwargs: Dict[str, Any] = {}
+        if json_mode:
+            kwargs["response_format"] = {"type": "json_object"}
+
+        try:
+            response = await self.client.chat.completions.create(
+                model=self.model_name,
+                messages=messages,
+                temperature=temperature,
+                **kwargs,
+            )
+        except Exception:
+            if not json_mode:
+                raise
+            # Some OpenRouter models reject response_format; retry without it
+            response = await self.client.chat.completions.create(
+                model=self.model_name,
+                messages=messages,
+                temperature=temperature,
+            )
+
+        choice = response.choices[0]
+        usage = response.usage
+
+        return LLMResponse(
+            content=choice.message.content or "",
+            provider=self.provider_name,
+            model_version=self.model_name,
+            prompt_tokens=usage.prompt_tokens if usage else 0,
+            completion_tokens=usage.completion_tokens if usage else 0,
+            raw_response=response.model_dump(),
+        )
+
+    async def generate_json(
+        self,
+        prompt: str,
+        schema: Dict[str, Any],
+        system_prompt: Optional[str] = None,
+        **kwargs,
+    ) -> Dict[str, Any]:
+
+        json_prompt = f"""
+{prompt}
+
+Return ONLY valid JSON matching this schema:
+
+{json.dumps(schema, indent=2)}
+"""
+
+        response = await self.generate(
+            prompt=json_prompt,
+            system_prompt=system_prompt,
+            temperature=0,
+            **kwargs,
+        )
+
+        content = response.content.strip()
+
+        if content.startswith("```json"):
+            content = content[7:]
+
+        elif content.startswith("```"):
+            content = content[3:]
+
+        if content.endswith("```"):
+            content = content[:-3]
+
+        content = content.strip()
+
+        try:
+            return json.loads(content)
+
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                f"LLM returned invalid JSON: {content}"
+            ) from exc
+
 
 class LLMFactory:
+
     @staticmethod
-    def get_provider(provider_name: Optional[str] = None) -> BaseLLMProvider:
-        provider = provider_name or ai_settings.DEFAULT_LLM_PROVIDER
+    def get_provider(
+        provider_name: Optional[str] = None,
+    ) -> BaseLLMProvider:
+
+        provider = (
+            provider_name
+            or ai_settings.DEFAULT_LLM_PROVIDER
+        )
+
+        # Compatibility alias.
+        # "openai" requests are routed through OpenRouter.
         if provider == "openai":
-            return OpenAIProvider(ai_settings.OPENAI_MODEL)
-        elif provider == "gemini":
-            return GeminiProvider(ai_settings.GEMINI_MODEL)
-        elif provider in ["ollama", "llama"]:
-            return LlamaOllamaProvider(ai_settings.OLLAMA_MODEL)
-        else:
-            logger.warning("Unknown provider, falling back to OpenAI", requested=provider)
-            return OpenAIProvider(ai_settings.OPENAI_MODEL)
+
+            return OpenRouterProvider(
+                model_name=ai_settings.OPENROUTER_MODEL,
+                provider_name="openai",
+            )
+
+        # Native OpenRouter provider.
+        if provider == "openrouter":
+
+            return OpenRouterProvider(
+                model_name=ai_settings.OPENROUTER_MODEL,
+                provider_name="openrouter",
+            )
+
+        raise ValueError(
+            f"Unsupported LLM provider: {provider}"
+        )
+
+
+__all__ = [
+    "OpenRouterProvider",
+    "LLMFactory",
+]

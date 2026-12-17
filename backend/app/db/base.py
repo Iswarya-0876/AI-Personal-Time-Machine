@@ -1,6 +1,10 @@
-# Import all the models, so that Base has them before being
-# imported by Alembic
-from app.db.base_class import Base  # noqa
-from app.domain.user import User  # noqa
-from app.domain.role import Role  # noqa
-from app.domain.audit_log import AuditLog  # noqa
+from app.db.base_class import Base
+
+from app.domain.user import User
+from app.domain.role import Role
+from app.domain.audit_log import AuditLog
+
+from app.domain.memory import Memory
+from app.domain.memory_chunk import MemoryChunk
+from app.domain.ai_interaction import AIInteraction
+from app.domain.evaluation_metric import EvaluationMetric

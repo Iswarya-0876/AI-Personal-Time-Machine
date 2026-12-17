@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "AI Personal Time Machine",
+    "slug": "ai-personal-time-machine",
+    "scheme": "aitimemachine",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "plugins": ["expo-router", "expo-secure-store"],
+    "android": { "package": "com.aiptm.mobile", "usesCleartextTraffic": true },
+    "ios": { "bundleIdentifier": "com.aiptm.mobile" },
+    "extra": { "apiBaseUrl": "http://10.0.2.2:8000" }
+  }
+}

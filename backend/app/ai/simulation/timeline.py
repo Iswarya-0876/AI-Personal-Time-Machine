@@ -1,65 +1,51 @@
-from typing import List, Dict, Any, Optional
-from pydantic import BaseModel, Field
+"""Transparent profile-based projections. No random or fixed outcomes."""
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel
+
 
 class TimelineEvent(BaseModel):
-    time_horizon: str  # e.g., "1_month", "6_months", "1_year", "5_years"
+    time_horizon: str
     domain: str
     predicted_outcome: str
-    probability: float
-    confidence_score: float
+    probability: Optional[float] = None
+    confidence_score: Optional[float] = None
+    assumptions: List[str] = []
+
 
 class ScenarioBranch(BaseModel):
     scenario_id: str
     scenario_name: str
     assumptions: List[str]
     timeline_events: List[TimelineEvent]
-    overall_confidence: float
+    overall_confidence: Optional[float] = None
+
+
+def _profile_events(features: Dict[str, Any], horizons: List[str]) -> List[TimelineEvent]:
+    events = []
+    if features.get("goal"):
+        events.append(TimelineEvent(time_horizon=horizons[0], domain="goal", predicted_outcome=f"Current stated goal: {features['goal']}. No completion date can be estimated from the available snapshot.", assumptions=["Based on the goal currently saved in the profile."]))
+    if features.get("savings") is not None and features.get("monthly_expense") not in (None, 0):
+        months = features["savings"] / features["monthly_expense"]
+        events.append(TimelineEvent(time_horizon=horizons[0], domain="finance", predicted_outcome=f"Current savings cover approximately {months:.1f} months of the entered monthly expenses, if expenses remain unchanged.", assumptions=["Savings and monthly expense are user-entered snapshots; no investment growth or inflation assumed."]))
+    if features.get("sleep_hours") is not None:
+        events.append(TimelineEvent(time_horizon=horizons[0], domain="health", predicted_outcome=f"Profile reports {features['sleep_hours']:.1f} hours of sleep per day. This is a descriptive snapshot, not a health diagnosis.", assumptions=["Based only on the user-entered profile."]))
+    return events
+
 
 class FutureTimelineEngine:
-    def generate_timeline(self, user_id: str, historical_features: Dict[str, Any], horizons: Optional[List[str]] = None) -> List[TimelineEvent]:
-        horizons = horizons or ["1_month", "6_months", "1_year", "5_years"]
-        events = []
-        for h in horizons:
-            events.append(TimelineEvent(
-                time_horizon=h,
-                domain="career",
-                predicted_outcome=f"Promoted to Senior/Lead Role at horizon {h}",
-                probability=0.82 if h != "5_years" else 0.95,
-                confidence_score=0.87
-            ))
-            events.append(TimelineEvent(
-                time_horizon=h,
-                domain="finance",
-                predicted_outcome=f"Net Worth Growth +{20 if h=='1_year' else 100}%",
-                probability=0.78,
-                confidence_score=0.84
-            ))
-        return events
+    def generate_timeline(self, user_id: str, historical_features: Optional[Dict[str, Any]] = None, horizons: Optional[List[str]] = None) -> List[TimelineEvent]:
+        return _profile_events(historical_features or {}, horizons or ["current"])
+
 
 class ScenarioGenerator:
-    def run_simulation(self, user_id: str, what_if_query: str) -> ScenarioBranch:
-        return ScenarioBranch(
-            scenario_id="sim_branch_001",
-            scenario_name=f"Simulation for: '{what_if_query}'",
-            assumptions=[what_if_query, "Assumes steady economic conditions"],
-            timeline_events=[
-                TimelineEvent(
-                    time_horizon="1_year",
-                    domain="career",
-                    predicted_outcome="Successful transition to Principal AI Architect",
-                    probability=0.85,
-                    confidence_score=0.90
-                ),
-                TimelineEvent(
-                    time_horizon="1_year",
-                    domain="productivity",
-                    predicted_outcome="Deep Work Efficiency increases by 30%",
-                    probability=0.89,
-                    confidence_score=0.92
-                )
-            ],
-            overall_confidence=0.89
-        )
+    def run_simulation(self, user_id: str, what_if_query: str, historical_features: Optional[Dict[str, Any]] = None) -> ScenarioBranch:
+        features = historical_features or {}
+        assumptions = [f"Scenario requested: {what_if_query}", "This prototype has no validated causal model; it does not estimate probabilities."]
+        events = _profile_events(features, ["current"])
+        if not events:
+            assumptions.append("Add profile metrics or memories to generate data-based descriptive scenarios.")
+        return ScenarioBranch(scenario_id=f"profile-{user_id}", scenario_name=what_if_query, assumptions=assumptions, timeline_events=events)
+
 
 timeline_engine = FutureTimelineEngine()
 scenario_generator = ScenarioGenerator()

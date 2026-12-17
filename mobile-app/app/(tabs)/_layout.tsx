@@ -1,0 +1,3 @@
+import { Tabs } from "expo-router";
+import { colors } from "../../lib/theme";
+export default function TabLayout(){return <Tabs screenOptions={{headerShown:false,tabBarStyle:{backgroundColor:colors.panel,borderTopColor:colors.line,height:62,paddingBottom:7},tabBarActiveTintColor:colors.cyan,tabBarInactiveTintColor:colors.muted}}><Tabs.Screen name="index" options={{title:"Home",tabBarLabel:"Home"}}/><Tabs.Screen name="twin" options={{title:"Twin",tabBarLabel:"Twin"}}/><Tabs.Screen name="assistant" options={{title:"Assistant",tabBarLabel:"Assistant"}}/><Tabs.Screen name="future" options={{title:"Future",tabBarLabel:"Future"}}/><Tabs.Screen name="profile" options={{title:"Profile",tabBarLabel:"Profile"}}/></Tabs>}

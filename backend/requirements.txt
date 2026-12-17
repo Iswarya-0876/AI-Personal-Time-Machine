@@ -13,3 +13,7 @@ redis
 httpx
 pytest
 pytest-asyncio
+pgvector
+openai
+pandas
+scikit-learn

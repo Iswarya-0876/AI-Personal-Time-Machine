@@ -18,14 +18,21 @@ app.add_middleware(OWASPSecurityMiddleware)
 app.add_middleware(PrometheusMetricsMiddleware)
 
 # Set all CORS enabled origins
-if settings.BACKEND_CORS_ORIGINS:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[str(origin).strip("/") for origin in settings.BACKEND_CORS_ORIGINS],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+cors_origins = {str(origin).rstrip("/") for origin in settings.BACKEND_CORS_ORIGINS}
+cors_origins.add(settings.FRONTEND_ORIGIN.rstrip("/"))
+cors_origins.add("http://localhost:3000")
+cors_origins.add("http://127.0.0.1:3000")
+cors_origins.add("https://localhost")
+cors_origins.add("http://localhost")
+cors_origins.add("capacitor://localhost")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=sorted(cors_origins),
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 

@@ -3,12 +3,24 @@ __pycache__/
 *.py[cod]
 *$py.class
 venv/
+.venv/
+backend/.venv/
+backend/venv/
 env/
 .pytest_cache/
+backend/.pytest_cache/
+backend/pytest-cache-files-*/
 *.log
 
-# Node.js
+# Node.js / Next.js
 node_modules/
+mobile-app/node_modules/
+.next/
+out/
+build/
+dist/
+tsconfig.tsbuildinfo
+next-env.d.ts
 frontend/.next/
 frontend/out/
 frontend/build/
@@ -20,13 +32,27 @@ mobile/.idea/
 mobile/build/
 mobile/.pub-cache/
 
+# Android / Capacitor build artifacts & signing secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+
 # OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 
-# Environment Variables
+# Environment Variables & Secrets
 .env
 .env.local
 .env.production
+backend/.env
+backend/models/
